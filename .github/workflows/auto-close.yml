@@ -1,0 +1,28 @@
+name: Auto-close labeled issues
+
+on:
+  issues:
+    types:
+      - labeled
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  close-labeled-issue:
+    name: Close issue labeled completed or wontfix
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.issue.pull_request && (github.event.label.name == 'completed' || github.event.label.name == 'wontfix') }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run auto-close script
+        env:
+          GITHUB_API_URL: https://api.github.com
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/auto_close_issue.sh
